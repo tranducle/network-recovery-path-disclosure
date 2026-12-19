@@ -7,7 +7,7 @@ from hashlib import sha256
 from itertools import combinations_with_replacement, product
 from pathlib import Path
 
-from . import assignments, field_choice, prefixes, replay, restrictions, tables
+from . import assignments, field_choice, prefixes, replay, restrictions, tables, verification
 
 
 def write_rows(path, records):
@@ -59,6 +59,8 @@ def enumerate_cases(output):
         prefixes.verify_row(k, row) for k, row in enumerate(prefixes.read_inputs(shape_file), 1)
     ]
     assert not any(r["back_check"]["mismatches"] for shape in shapes for r in shape["renamings"])
+    write_rows(output / "assignments.csv", verification.assignment_rows(records))
+    write_rows(output / "field_sets.csv", verification.field_rows(shapes))
     header = ["shape", "states_mask", "type", "fields_mask", "optimal", "sets"]
     write_rows(output / "access.csv", [header, *restrictions.fields()])
     write_rows(output / "coverage.csv", coverage(records))
@@ -108,7 +110,15 @@ def reproduce(data: Path, output: Path, reference: Path):
         "tables": {key: digest(value) for key, value in report.items()},
         "service_decisions": digest(local["decisions"]),
     }
-    for name in ("cost_grid", "prefixes", "coverage", "probe_timing", "access"):
+    for name in (
+        "cost_grid",
+        "prefixes",
+        "coverage",
+        "probe_timing",
+        "access",
+        "assignments",
+        "field_sets",
+    ):
         computed[name] = sha256((output / (name + ".csv")).read_bytes()).hexdigest()
     if computed != expected:
         bad = [k for k in computed if computed[k] != expected.get(k)]

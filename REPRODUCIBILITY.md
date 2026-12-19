@@ -10,10 +10,21 @@ Python 3.10 or later is required. The reference run used CPython 3.14.4 on Linux
 
 * `tables.json` contains the rows of tables T1 through T12 in column order.
 * `cost_grid.csv` and `prefixes.csv` contain the enumerated inputs. `access.csv` records the feasible assignments, readable fields and minimum requests.
+* `assignments.csv` lists the outcome of every path assignment. `field_sets.csv` lists the sufficient and minimum requests for each prefix pattern.
 * `field_choice.json` compares duration-based and fixed requests on the finite grid.
 * `coverage.csv` and `probe_timing.csv` supply the coordinates for Figures 4 and 5.
 
-The reference checks in [tests/reference.json](tests/reference.json) cover all 12 table arrays, all five generated CSV files and the service decisions. CSV comparisons use the exact bytes, including LF line endings. JSON comparisons use SHA-256 over UTF-8 encoded JSON with sorted object keys and compact separators. A mismatch stops the run.
+The reference checks in [tests/reference.json](tests/reference.json) cover all 12 table arrays, all seven generated CSV files and the service decisions. CSV comparisons use the exact bytes, including LF line endings. JSON comparisons use SHA-256 over UTF-8 encoded JSON with sorted object keys and compact separators. A mismatch stops the run.
+
+## Inspect a case
+
+**Which commands meet the deadline?** In `assignments.csv`, the `record` column refers to a data row in `cost_grid.csv`, counting from 1 after the header. The list `paths` gives the assigned path for each command in order. The earliest eligible completion is `min_time`, in model units. It is `inf` when no command is eligible. An empty `timely_commands` means no eligible command meets the deadline. A tie counts as timely and has `at_deadline` equal to 1.
+
+The 4,032 input records give 22,400 assignments. Of these, 12,456 have a timely command, including 2,784 whose earliest completion equals the deadline. For each record the replay checks both bounds, the assignments that attain them, the decision and the commands that work across all assignments.
+
+**When does one field fail?** Look up pattern 6 in `prefixes.csv`. The prefix lengths are 2, 1 and 0. In `field_sets.csv`, filter `pattern` to 6. Each single field leaves assignments with opposite answers indistinguishable. All three pairs work. The three-field request is sufficient but larger than necessary.
+
+The pattern index also starts at 1 after the header. A blank `fields` cell denotes a request for no information. A request is `sufficient` if no two assignments with opposite answers have the same visible values. The `minimum` flag marks every sufficient request of smallest size for its pattern. Across the 20 patterns and eight subsets per pattern, 147 requests are sufficient and 22 have minimum size. These counts include the empty request for constant answers. See [the direct checks](src/recovery/verification.py) and [tests](tests/test_verification.py).
 
 ## Reading the tables
 
@@ -30,6 +41,11 @@ The reference checks in [tests/reference.json](tests/reference.json) cover all 1
 ## Design and limits
 
 The finite grid uses two or three commands. Each hold and each path cost is 1 or 3, with one additional time unit for stabilization. Deadlines range from 2 through 8. The prefix analysis checks all 20 sorted triples, 63 nonempty sets of assignments and 8 readable field masks, giving 10,080 combinations.
+
+The measurements came from a disconnected virtual machine with four FRRouting routers, a client, a probe and a service. The interval began after the controller verified route withdrawal. It ended when the probe confirmed HTTP status 200 and the expected 1,024-byte response on a fresh connection. Each command ran in its own reset.
+
+* For command pairs, each of two deployments delayed R3 first and R2 second. Each placement had five unequal-hold blocks and one equal-hold block. Crossing two histories with two operations in each block gave 96 executions.
+* For command triples, each deployment and delay placement covered six history orders and three operations. The 72 executions form 24 groups. The replay applies five deadlines to the same measurements in both studies.
 
 The command studies use fixed observations and sampling seeds 20261218 and 20261219 for pairs and triples respectively. The tests regenerate the assignment of trial identifiers to conditions. A replay can rescore the same observations under different policies. It cannot reconstruct the packet contents or provide new network measurements.
 

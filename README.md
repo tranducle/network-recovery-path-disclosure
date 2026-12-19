@@ -29,6 +29,7 @@ These results describe the enumerated cases and laboratory measurements. The sam
 * The [reproduction guide](REPRODUCIBILITY.md) maps outputs to tables and describes the optional local timing experiment.
 * The [data dictionary](DATA.md) explains units, sample identifiers and the limits of the derived data.
 * The [decision routines](src/recovery/decisions.py) implement `certify` for recovery bounds and `select_fields` for minimum disclosure.
+* The [case checks](src/recovery/verification.py) compare every deadline decision and minimum request with enumeration. See [how to inspect a case](REPRODUCIBILITY.md#inspect-a-case).
 * The [tests](tests/test_recovery.py) cover boundary cases, permissions, sample order and numerical agreement.
 
 ## Citation
