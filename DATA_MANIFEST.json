@@ -1,0 +1,41 @@
+{
+  "authorization": "explicit-author-approved-research-data",
+  "files": [
+    {
+      "path": "data/command_pairs.csv",
+      "sha256": "e94084ac1c1931b308bae2682462fe793a10a12731e8fff3aadb4ccea8b15109",
+      "license": "CC-BY-4.0",
+      "provenance": "Two-command emulation. Paired elapsed times for each deployment, delay placement, block and previous path."
+    },
+    {
+      "path": "data/command_triples.csv",
+      "sha256": "967af07a3ab709a0b35d23c90aa932ad05fff0c5c7a4387ad057628c05fd8b2c",
+      "license": "CC-BY-4.0",
+      "provenance": "Three-command emulation. Three elapsed times per deployment, delay placement and profile permutation."
+    },
+    {
+      "path": "data/late_components.csv",
+      "sha256": "01328281f518e302a015248979ab3cf9223afc9b39fc63d965c713d31ea010a1",
+      "license": "CC-BY-4.0",
+      "provenance": "Relative packet and connection durations for four exceptional operations in the two emulations."
+    },
+    {
+      "path": "data/probe_endpoints.csv",
+      "sha256": "a167eeefb56ab4ad1e433ea70190a134047095d5a9b2f09afd6ad8b4ff70512c",
+      "license": "CC-BY-4.0",
+      "provenance": "Earliest reply time by endpoint rule for 24 technical controls and 12 calibration trials."
+    },
+    {
+      "path": "data/service_distribution.csv",
+      "sha256": "57e93316ebc2370b595034e117650a2e6712898ab47076915551aa9f87858d2e",
+      "license": "CC-BY-4.0",
+      "provenance": "Pooled counts of local service responses at 0.1 microsecond precision, after the warm block."
+    },
+    {
+      "path": "data/service_medians.csv",
+      "sha256": "33624ddc69c3b6caaef33e0b29c5c38a6aeab8889b0de0c2f8aaba98bbb26de9",
+      "license": "CC-BY-4.0",
+      "provenance": "Block medians for eight policies in the local service experiment, after the warm block."
+    }
+  ]
+}
